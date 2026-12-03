@@ -84,3 +84,12 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Export and print** are available only for a locked draw (404 otherwise, same as for other owners).
 - **WhatsApp link** uses the participant's phone when present, otherwise `wa.me/?text=…` (§8.6).
 - **The admin's blurred receiver** uses `aria-hidden` on the blurred text and a "Reveal mine" button labelled "Reveal my receiver".
+
+## Reveal page (M7)
+
+- **Status codes.** Unknown or malformed tokens return 404 with the neutral page. Revoked links and cancelled or archived draws return 200 with the same neutral page, so the page never says why (§8.7).
+- **Locale on the reveal page** comes from the first `Accept-Language` entry (the page is server-rendered with no client JS); dates are formatted in UTC so the stored day doesn't shift.
+- **"Opened"** is set on the first GET of an active link. Link previewers (e.g. WhatsApp's unfurler) can trigger it too; that's a known limitation.
+- **Reissue** lives in the locked view next to Copy link / WhatsApp, behind a `confirm()`.
+- **Phase 1 e2e and swaps.** With the spec's example CSV plus a mutual exclusion, every valid draw differs from every other in at least three places, so no single swap is valid. `e2e/phase1.spec.ts` attempts a swap and accepts the server's refusal; `e2e/draw.spec.ts` covers an accepted swap on a looser group.
+- **The Stop-messages footer link** (§8.7) is Phase 2 and isn't rendered.

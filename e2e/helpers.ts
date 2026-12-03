@@ -55,8 +55,8 @@ export async function addPeople(page: Page, groupPath: string, csv: string) {
   await page.waitForURL(/tab=participants/);
 }
 
-/** Opens the Swap dialog and tries pairs until one is accepted. */
-export async function swapSomething(page: Page) {
+/** Opens the Swap dialog and tries pairs until one is accepted. False if every swap breaks a rule. */
+export async function trySwap(page: Page): Promise<boolean> {
   await page.getByRole("button", { name: "Swap" }).click();
   const dialog = page.getByRole("dialog");
   const count = await dialog.getByLabel("First pairing").locator("option").count();
@@ -65,13 +65,27 @@ export async function swapSomething(page: Page) {
       await dialog.getByLabel("First pairing").selectOption({ index: i });
       await dialog.getByLabel("Second pairing").selectOption({ index: j });
       await dialog.getByRole("button", { name: "Swap" }).click();
-      try {
-        await expect(dialog).toHaveCount(0, { timeout: 1500 });
-        return;
-      } catch {
-        await expect(dialog.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
+      const error = dialog.getByRole("alert").filter({ hasText: /\S/ });
+      // Wait until the dialog closes (accepted) or shows the refusal.
+      await page.waitForTimeout(200);
+      for (let t = 0; t < 100; t++) {
+        if ((await dialog.count()) === 0) return true;
+        if (await error.count()) break;
+        await page.waitForTimeout(100);
       }
+      if (!(await error.count())) throw new Error("swap neither accepted nor refused");
     }
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  return false;
+}
+
+export async function swapSomething(page: Page) {
+  for (let i = 0; i < 8; i++) {
+    if (await trySwap(page)) return;
+    await page.getByRole("button", { name: "Redraw" }).click(); // tight rules: some draws allow no swap
+    await expect(page.getByText(`Redraws so far: ${i + 1}`)).toBeVisible();
   }
   throw new Error("no valid swap found");
 }

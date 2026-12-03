@@ -23,8 +23,9 @@ export function failureMessage(f: DrawFailure, N: number, name: (id: string) => 
           ? `${who} can only give to ${f.degree.count} ${f.degree.count === 1 ? "person" : "people"} but needs ${N}. Remove a household or exclusion involving them, or add more participants.`
           : `${who} can only receive from ${f.degree.count} ${f.degree.count === 1 ? "person" : "people"} but needs ${N}. Remove a household or exclusion involving them, or add more participants.`;
       }
-      const S = (f.blockingGivers ?? []).map(name);
-      const R = (f.reachableReceivers ?? []).map(name);
+      const byName = (a: string, b: string) => a.localeCompare(b);
+      const S = (f.blockingGivers ?? []).map(name).sort(byName);
+      const R = (f.reachableReceivers ?? []).map(name).sort(byName);
       return `${list(S)} can only give to ${list(R)} (${R.length} ${R.length === 1 ? "person" : "people"}), which isn't enough for ${N * S.length} gifts. Remove a household or exclusion involving these people, or add more participants.`;
     }
   }

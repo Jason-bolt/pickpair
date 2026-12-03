@@ -251,6 +251,7 @@ function SwapDialog({ groupId, draw }: { groupId: string; draw: DrawData }) {
           onSubmit={async (e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
+            setError(null);
             const r = await swapAssignments(groupId, draw.id, String(fd.get("a1")), String(fd.get("a2")));
             if (!r.ok) return setError(r.error);
             setError(null);
