@@ -13,7 +13,7 @@ test("draw → redraw → swap → lock → links, export, print, start new", as
   await expect(rows).toHaveCount(5);
 
   // The admin's own receiver is blurred until revealed.
-  const reveal = page.getByRole("button", { name: "Reveal my receiver" });
+  const reveal = page.getByRole("button", { name: /^Reveal mine/ });
   await expect(reveal).toBeVisible();
   await reveal.click();
   await expect(reveal).toHaveCount(0);

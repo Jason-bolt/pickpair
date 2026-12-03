@@ -191,7 +191,7 @@ function Receivers({ names, blur }: { names: string; blur: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <span aria-hidden className="blur-sm select-none">{names}</span>
-      <Button size="xs" variant="outline" aria-label="Reveal my receiver" onClick={() => setShown(true)}>
+      <Button size="xs" variant="outline" aria-label="Reveal mine: show who I give to" onClick={() => setShown(true)}>
         Reveal mine
       </Button>
     </span>

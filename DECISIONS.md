@@ -83,7 +83,7 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **"Discard"** uses a native `confirm()`. Lock, start-new and cancel use dialogs; cancel requires the group name.
 - **Export and print** are available only for a locked draw (404 otherwise, same as for other owners).
 - **WhatsApp link** uses the participant's phone when present, otherwise `wa.me/?text=…` (§8.6).
-- **The admin's blurred receiver** uses `aria-hidden` on the blurred text and a "Reveal mine" button labelled "Reveal my receiver".
+- **The admin's blurred receiver** uses `aria-hidden` on the blurred text and a "Reveal mine" button labelled "Reveal mine: show who I give to".
 
 ## Reveal page (M7)
 
@@ -93,3 +93,11 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Reissue** lives in the locked view next to Copy link / WhatsApp, behind a `confirm()`.
 - **Phase 1 e2e and swaps.** With the spec's example CSV plus a mutual exclusion, every valid draw differs from every other in at least three places, so no single swap is valid. `e2e/phase1.spec.ts` attempts a swap and accepts the server's refusal; `e2e/draw.spec.ts` covers an accepted swap on a looser group.
 - **The Stop-messages footer link** (§8.7) is Phase 2 and isn't rendered.
+
+## Landing, legal, accessibility (M8)
+
+- **Legal pages** are plain templates marked "pending legal review" (gate G8). They cover the organizer's responsibility for participants' consent, use limited to running the draw, sub-processors (Vercel, Neon, Resend) and retention.
+- **Landing page** pricing says the paid tier is "coming soon"; there are no prices in Phase 1.
+- **Contrast fix.** The light-theme `--destructive` token is darkened from shadcn's default to `oklch(0.505 0.213 27.518)` (about Tailwind red-700) so destructive buttons on their 10% tint meet AA.
+- **Accessibility checks.** `e2e/a11y.spec.ts` runs axe-core (WCAG 2.1 A/AA) on every main page and checks there's no horizontal page scroll at 360 px. `scripts/lighthouse-a11y.mts` runs Lighthouse's accessibility category; the M8 run scored 100 on all 12 main pages.
+- **Lighthouse runs against the dev server** with Playwright's bundled Chromium. Accessibility scores don't depend on build mode.

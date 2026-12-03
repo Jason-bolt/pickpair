@@ -7,9 +7,9 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { isCountry } from "@/lib/countries";
+import { env, googleEnabled } from "@/lib/env"; // validates env vars on first server use
 
-const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair";
-const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+const appName = env.NEXT_PUBLIC_APP_NAME;
 
 export const auth = betterAuth({
   appName,
@@ -43,7 +43,7 @@ export const auth = betterAuth({
     },
   },
   socialProviders: googleEnabled
-    ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! } }
+    ? { google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! } }
     : {},
   user: {
     additionalFields: {
