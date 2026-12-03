@@ -110,9 +110,9 @@ export class FlowNet {
       for (let e = this.head[q[i]]; e !== -1; e = this.next[e]) {
         const v = this.to[e];
         if (this.cap[e] > 0 && !seen[v]) {
-        seen[v] = 1;
-        q.push(v);
-      }
+          seen[v] = 1;
+          q.push(v);
+        }
       }
     }
     const givers: number[] = [];

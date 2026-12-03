@@ -90,10 +90,12 @@ export function hallSets(g: Graph, m: Matching): { givers: number[]; receivers: 
   const inS = new Uint8Array(g.n);
   const inR = new Uint8Array(g.n);
   const q: number[] = [];
-  for (let u = 0; u < g.n; u++) if (m.matchG[u] === -1) {
-        inS[u] = 1;
-        q.push(u);
-      }
+  for (let u = 0; u < g.n; u++) {
+    if (m.matchG[u] === -1) {
+      inS[u] = 1;
+      q.push(u);
+    }
+  }
   for (let i = 0; i < q.length; i++) {
     for (const v of g.adj[q[i]]) {
       if (inR[v]) continue;
