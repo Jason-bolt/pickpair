@@ -68,3 +68,25 @@ test("password reset", async ({ page }) => {
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL(/verify-email|dashboard/);
 });
+
+test("signed-in users skip log-in and sign-up; unverified users can still reach them", async ({ page }) => {
+  const email = uniqueEmail("redirect");
+  await page.goto("/signup");
+  await page.getByLabel("Your name").fill("Redirect Test");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL("**/verify-email");
+  // Not verified yet: a mistyped email must not lock them out of signing up again.
+  await page.goto("/signup");
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: /^Log in to/ })).toBeVisible();
+
+  await page.goto(await emailLink(page, email));
+  await page.waitForURL("**/dashboard");
+  for (const path of ["/login", "/signup"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/dashboard$/);
+  }
+});

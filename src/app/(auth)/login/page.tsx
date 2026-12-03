@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { googleEnabled } from "@/lib/env";
+import { redirectIfSignedIn } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  await redirectIfSignedIn();
   return (
     <>
       <h1 className="title-2 text-center">Log in to {process.env.NEXT_PUBLIC_APP_NAME}</h1>

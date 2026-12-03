@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { countryOptions, isCountry } from "@/lib/countries";
+import { redirectIfSignedIn } from "@/lib/session";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SignupPage() {
+  await redirectIfSignedIn();
   const ip = (await headers()).get("x-vercel-ip-country")?.toUpperCase() ?? "";
   return (
     <>
