@@ -7,6 +7,7 @@ import { GroupDetails } from "./group-details";
 import { ParticipantsTab } from "./participants-tab";
 import { ActivityTab } from "./activity-tab";
 import { RulesTab } from "./rules-tab";
+import { DrawTab } from "./draw-tab";
 
 export const metadata: Metadata = { title: "Group" };
 
@@ -63,6 +64,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
       </nav>
       {tab === "participants" && <ParticipantsTab group={group} defaultCountry={user.defaultCountry ?? "US"} notice={notice === "discarded"} />}
       {tab === "rules" && <RulesTab group={group} />}
+      {tab === "draw" && <DrawTab group={group} />}
       {tab === "activity" && <ActivityTab groupId={group.id} />}
     </div>
   );

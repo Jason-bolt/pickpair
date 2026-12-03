@@ -73,3 +73,14 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **`DrawResult` extension.** Failures may carry `degree: { side, id, count }` when the simple degree check (§10.6 step 1) found the cause, so the UI can say "{name} can only give to {k} people" or "can only receive from {k} people". For a receiver, `blockingGivers` lists the people who can give to them.
 - **`noSwaps` with a 2-person single chain** returns `SWAP_RULE_UNSATISFIED` (the only 2-loop is a swap).
 - **`inputs_hash`** is computed in the server action as SHA-256 of `canonicalInput(input)`, which the engine exports; the engine itself does no hashing.
+
+## Draw lifecycle (M6)
+
+- **Server re-check.** After the engine succeeds, `violation()` in `src/lib/services/draws.ts` independently re-checks every rule (self, household, exclusion, enforced repeat-avoidance, degree N, duplicates, noSwaps, single chain) before anything is saved. Swaps go through the same check, using the options frozen on the draw.
+- **Concurrent `createDraw`.** Serialised by the group row lock; the second call sees the existing draft and fails with "This group already has a current draw." The `one_current_draw` index is the backstop. Tested with two parallel calls.
+- **`N` too large for the current roster** (e.g. people removed after settings were saved) is refused before running the engine, with a pointer to the Rules tab.
+- **Swap dialog** lists every assignment as "Giver → Receiver"; picking two swaps their receivers.
+- **"Discard"** uses a native `confirm()`. Lock, start-new and cancel use dialogs; cancel requires the group name.
+- **Export and print** are available only for a locked draw (404 otherwise, same as for other owners).
+- **WhatsApp link** uses the participant's phone when present, otherwise `wa.me/?text=…` (§8.6).
+- **The admin's blurred receiver** uses `aria-hidden` on the blurred text and a "Reveal mine" button labelled "Reveal my receiver".

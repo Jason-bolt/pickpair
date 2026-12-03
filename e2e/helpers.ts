@@ -48,3 +48,30 @@ export async function uploadCsv(page: Page, groupPath: string, csv: string, file
   await page.goto(`${groupPath}/import`);
   await page.getByLabel(/CSV file/).setInputFiles({ name: fileName, mimeType: "text/csv", buffer: Buffer.from(csv) });
 }
+
+export async function addPeople(page: Page, groupPath: string, csv: string) {
+  await uploadCsv(page, groupPath, csv);
+  await page.getByRole("button", { name: /^Import \d+ valid rows?$/ }).click();
+  await page.waitForURL(/tab=participants/);
+}
+
+/** Opens the Swap dialog and tries pairs until one is accepted. */
+export async function swapSomething(page: Page) {
+  await page.getByRole("button", { name: "Swap" }).click();
+  const dialog = page.getByRole("dialog");
+  const count = await dialog.getByLabel("First pairing").locator("option").count();
+  for (let i = 0; i < count; i++) {
+    for (let j = i + 1; j < count; j++) {
+      await dialog.getByLabel("First pairing").selectOption({ index: i });
+      await dialog.getByLabel("Second pairing").selectOption({ index: j });
+      await dialog.getByRole("button", { name: "Swap" }).click();
+      try {
+        await expect(dialog).toHaveCount(0, { timeout: 1500 });
+        return;
+      } catch {
+        await expect(dialog.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
+      }
+    }
+  }
+  throw new Error("no valid swap found");
+}
