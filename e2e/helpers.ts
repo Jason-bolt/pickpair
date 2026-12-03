@@ -15,7 +15,7 @@ export async function emailLink(page: Page, to: string): Promise<string> {
 }
 
 /** Sign up and verify; leaves the page logged in on /dashboard. */
-export async function signUpVerified(page: Page, name: string, email = uniqueEmail(name.toLowerCase())) {
+export async function signUpVerified(page: Page, name: string, email = uniqueEmail(name.toLowerCase().replace(/\W+/g, "-"))) {
   await page.goto("/signup");
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email").fill(email);

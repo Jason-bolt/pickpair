@@ -35,3 +35,16 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Admin name** (signup and settings) uses the participant-name rule: trimmed, whitespace collapsed, 1–60 chars. The spec gives no rule for it.
 - **Account deletion** deletes the `user` row; every owned row cascades. There are no payment rows in Phase 1 to anonymise.
 - **Password change** revokes the user's other sessions. Password reset revokes all sessions.
+
+## Groups and participants (M2)
+
+- **Budget minor units** are always amount × 100, whatever the currency. The spec fixes budgets at 2 decimal places, so zero-decimal currencies (JPY) are stored the same way and still display correctly.
+- **Currency list** comes from the server's `Intl.supportedValuesOf("currency")` and is passed to the form: browsers and Node ship different lists, which broke hydration.
+- **Default currency** for a new group comes from a small country→currency table in `src/lib/countries.ts` (Intl has no region→currency API). Unknown countries fall back to USD; euro-zone countries get EUR.
+- **Group edit and delete** live in an "Edit group details" disclosure above the tabs, since the spec's tab list has no details tab.
+- **Delete-group confirmation** requires the exact group name (trimmed, case-sensitive).
+- **Household** is stored lowercased (§14) and displayed as stored.
+- **Concurrency.** Every write transaction locks the group row (`SELECT … FOR UPDATE`) after the ownership check, which serialises writes per group; the partial unique indexes are the backstop.
+- **The spec's sample UK number `+447700900123`** is in Ofcom's reserved drama range, which `libphonenumber-js` reports as invalid (§6 requires `isValid()`). The CSV example keeps it verbatim, so Jane Doe's row shows as an invalid phone in the import preview; the e2e test fixes it inline (§8.4 AC).
+- **Cross-tenant test.** The e2e test covers pages and route handlers (404 status). Server actions can't be called from Playwright without their build-time ids, so the integration suite calls every service as another user and expects `NotFoundError` (which the action wrapper turns into `notFound()`).
+- **Toast.** "Toast" notices (e.g. a draft auto-discarded by a roster change) are rendered as an inline `role="status"` banner above the table.
