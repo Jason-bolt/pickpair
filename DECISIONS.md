@@ -24,3 +24,14 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 
 - Server actions are thin: they read the session and call service functions in `src/lib/services/` that take the user id. Integration tests call the services directly against `pickpair_test`, so ownership checks, transactions and constraints are tested on a real database without a Next request context.
 - `server-only` is aliased to an empty module inside Vitest.
+
+## Auth (M1)
+
+- **Email without Resend (deviates from §8.1 / §12.1).** If `RESEND_API_KEY` is set, verification and reset emails go through Resend. If it is unset (the local default), the email is stored in `dev_emails` and only its subject is logged (the body holds a one-time token). `/dev/last-email?to=<address>` shows the newest one; it returns 404 when `NODE_ENV` or `VERCEL_ENV` is `production`. Playwright reads verification and reset links from it.
+- **Auth emails are plain text.** React Email is only needed for the Phase 2 delivery template, so it isn't installed yet.
+- **Verification gate.** Better Auth's `requireEmailVerification` would refuse to create a session for an unverified user, so they could never be redirected to `/verify-email` (the §8.1 AC). Instead sessions are created at signup and `requireUser()` redirects any unverified user to `/verify-email`; every page and server action goes through it.
+- **BotID** runs only on Vercel: the client is initialised only when `NEXT_PUBLIC_VERCEL_ENV` is set, and the auth route calls `checkBotId()` for sign-up/sign-in only when `VERCEL` is set. Locally (dev or `next start`) there is no BotID edge to verify against, so it is a no-op.
+- **Default country** at signup is prefilled from `x-vercel-ip-country` (absent locally, so `US`), editable in the form and in `/settings`. The country list is `libphonenumber-js`'s `getCountries()` (ISO 3166-1 alpha-2 codes that have phone metadata), named with `Intl.DisplayNames`.
+- **Admin name** (signup and settings) uses the participant-name rule: trimmed, whitespace collapsed, 1–60 chars. The spec gives no rule for it.
+- **Account deletion** deletes the `user` row; every owned row cascades. There are no payment rows in Phase 1 to anonymise.
+- **Password change** revokes the user's other sessions. Password reset revokes all sessions.
