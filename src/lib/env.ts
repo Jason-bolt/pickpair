@@ -16,5 +16,11 @@ const schema = z.object({
   APP_DOMAIN: z.string().default("localhost"),
 });
 
-export const env = schema.parse(process.env);
+export const env = schema
+  .superRefine((e, ctx) => {
+    // Without a key, verification and reset emails are only stored for /dev/last-email, so nobody could sign up.
+    if (process.env.VERCEL_ENV === "production" && !e.RESEND_API_KEY)
+      ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "required in production" });
+  })
+  .parse(process.env);
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
