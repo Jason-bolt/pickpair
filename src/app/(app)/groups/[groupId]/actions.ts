@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { runAction } from "@/lib/action";
 import * as G from "@/lib/services/groups";
 import * as P from "@/lib/services/participants";
+import * as I from "@/lib/services/import";
 
 const refresh = (groupId: string) => revalidatePath(`/groups/${groupId}`);
 
@@ -43,6 +44,12 @@ export async function updateParticipant(groupId: string, participantId: string, 
 
 export async function removeParticipant(groupId: string, participantId: string) {
   const r = await runAction((uid) => P.removeParticipant(uid, groupId, participantId));
+  refresh(groupId);
+  return r;
+}
+
+export async function importParticipants(groupId: string, input: unknown) {
+  const r = await runAction((uid) => I.importParticipants(uid, groupId, input));
   refresh(groupId);
   return r;
 }

@@ -27,3 +27,24 @@ export async function signUpVerified(page: Page, name: string, email = uniqueEma
   await page.waitForURL("**/dashboard");
   return email;
 }
+
+export const EXAMPLE_CSV = `name,email,phone,household,exclude
+Ama Mensah,ama@example.com,+233241234567,Mensah,
+Kofi Mensah,kofi@example.com,0201234567,Mensah,
+Jane Doe,jane@example.com,+447700900123,,John Smith
+John Smith,,+14155550123,,Jane Doe;Ama Mensah
+`;
+
+export async function createGroup(page: Page, name: string, includeMe = false) {
+  await page.goto("/groups/new");
+  await page.getByLabel("Group name").fill(name);
+  if (includeMe) await page.getByLabel("Include me in the draw").check();
+  await page.getByRole("button", { name: "Create group" }).click();
+  await page.waitForURL(/\/groups\/[0-9a-f-]{36}$/);
+  return new URL(page.url()).pathname;
+}
+
+export async function uploadCsv(page: Page, groupPath: string, csv: string, fileName = "people.csv") {
+  await page.goto(`${groupPath}/import`);
+  await page.getByLabel(/CSV file/).setInputFiles({ name: fileName, mimeType: "text/csv", buffer: Buffer.from(csv) });
+}

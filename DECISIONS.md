@@ -48,3 +48,12 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **The spec's sample UK number `+447700900123`** is in Ofcom's reserved drama range, which `libphonenumber-js` reports as invalid (§6 requires `isValid()`). The CSV example keeps it verbatim, so Jane Doe's row shows as an invalid phone in the import preview; the e2e test fixes it inline (§8.4 AC).
 - **Cross-tenant test.** The e2e test covers pages and route handlers (404 status). Server actions can't be called from Playwright without their build-time ids, so the integration suite calls every service as another user and expects `NotFoundError` (which the action wrapper turns into `notFound()`).
 - **Toast.** "Toast" notices (e.g. a draft auto-discarded by a roster change) are rendered as an inline `role="status"` banner above the table.
+
+## CSV import (M3)
+
+- **Replace mode keeps the admin's own row** (`is_admin = true`). The include-me toggle owns that row; replace removes everyone else.
+- **Import while locked** (append or replace) is blocked, since both change the roster (§7.2). A draft is discarded automatically.
+- **Exclude lookups** match names in the file and, in append mode, existing participants. Error rows are skipped; exclusions from them and pointing at them are dropped in the browser before submitting, and the server re-validates the submitted rows all-or-nothing.
+- **Duplicate-contact warnings** also compare against existing participants in append mode.
+- **The audit `skipped` count** comes from the browser (it's informational; the server validates it as a non-negative integer).
+- **File type** is checked by extension (`.csv` / `.txt`) and size ≤ 1 MB in the browser. The server caps the payload at 500 rows.
