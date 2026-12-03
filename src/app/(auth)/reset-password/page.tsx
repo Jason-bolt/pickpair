@@ -9,15 +9,15 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
   if (error || typeof token !== "string") {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Link expired</h1>
-        <p className="text-muted-foreground">This reset link is invalid or has expired.</p>
-        <Link className="underline" href="/forgot-password">Request a new one</Link>
+        <h1 className="title-2 text-center">Link expired</h1>
+        <p className="text-center text-ink-2">This reset link is invalid or has expired.</p>
+        <Link className="text-link text-center" href="/forgot-password">Request a new link</Link>
       </>
     );
   }
   return (
     <>
-      <h1 className="text-2xl font-semibold">Choose a new password</h1>
+      <h1 className="title-2 text-center">Choose a new password</h1>
       <ResetForm token={token} />
     </>
   );

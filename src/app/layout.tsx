@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -7,9 +7,23 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair";
 
+const description =
+  "Free Secret Santa generator for families, offices and churches. Set households and exclusions, draw names fairly, and send everyone a private link to see who they're buying for.";
+
 export const metadata: Metadata = {
-  title: { default: appName, template: `%s · ${appName}` },
-  description: "Fair, private gift-exchange draws with households, exclusions and 1-to-N pairings.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  applicationName: appName,
+  title: { default: `${appName}: free Secret Santa name draw`, template: `%s · ${appName}` },
+  description,
+  keywords: ["Secret Santa", "Secret Santa generator", "gift exchange", "name draw", "Kris Kringle", "office gift exchange", "family Secret Santa"],
+  openGraph: { type: "website", siteName: appName, locale: "en", title: `${appName}: free Secret Santa name draw`, description },
+  twitter: { card: "summary_large_image", title: `${appName}: free Secret Santa name draw`, description },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

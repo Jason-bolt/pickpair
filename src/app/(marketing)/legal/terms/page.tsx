@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Terms of service" };
+export const metadata: Metadata = {
+  title: "Terms of service",
+  description: "The terms for using the service to run gift-exchange draws.",
+  alternates: { canonical: "/legal/terms" },
+};
 const app = process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair";
 
 export default function Terms() {
   return (
-    <article className="grid max-w-2xl gap-4 py-12 text-sm [&_h2]:pt-4 [&_h2]:text-lg [&_h2]:font-semibold">
-      <h1 className="text-3xl font-semibold">Terms of service</h1>
-      <p className="text-muted-foreground">Template, pending legal review.</p>
+    <article className="mx-auto grid max-w-[680px] gap-4 px-5 py-16 text-[17px] text-ink sm:py-24 [&_h2]:pt-6 [&_h2]:text-[21px] [&_h2]:font-semibold [&_li]:text-ink-2 [&_p]:text-ink-2 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1 [&_ul]:pl-5">
+      <h1 className="title-1 text-ink">Terms of service</h1>
+      <p className="text-[14px]">Template, pending legal review.</p>
       <h2>Using {app}</h2>
       <p>You may use {app} to organize draws for groups you take part in or run. You must be old enough to agree to these terms where you live.</p>
       <h2>Your content</h2>

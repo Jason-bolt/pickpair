@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: "What we collect, why, and how participants' contact details stay private.",
+  alternates: { canonical: "/legal/privacy" },
+};
 const app = process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair";
 
 export default function Privacy() {
   return (
-    <article className="grid text-sm max-w-2xl gap-4 py-12 [&_h2]:pt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-5">
-      <h1 className="text-3xl font-semibold">Privacy policy</h1>
-      <p className="text-sm text-muted-foreground">Template, pending legal review.</p>
+    <article className="mx-auto grid max-w-[680px] gap-4 px-5 py-16 text-[17px] text-ink sm:py-24 [&_h2]:pt-6 [&_h2]:text-[21px] [&_h2]:font-semibold [&_li]:text-ink-2 [&_p]:text-ink-2 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1 [&_ul]:pl-5">
+      <h1 className="title-1 text-ink">Privacy policy</h1>
+      <p className="text-[14px]">Template, pending legal review.</p>
       <h2>Who we are</h2>
       <p>{app} lets an organizer run a random gift-exchange draw for a group of people.</p>
       <h2>What we collect</h2>

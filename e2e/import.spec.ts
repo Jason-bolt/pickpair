@@ -38,6 +38,6 @@ test("500 semicolon-separated rows import in under 5 s", async ({ page }) => {
   await uploadCsv(page, group, lines.join("\n"));
   await page.getByRole("button", { name: "Import 500 valid rows" }).click();
   await page.waitForURL(/tab=participants/);
-  await expect(page.getByText("500 participants")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "500 people" })).toBeVisible();
   expect(Date.now() - start).toBeLessThan(5000);
 });

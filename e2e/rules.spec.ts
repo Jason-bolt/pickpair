@@ -9,7 +9,7 @@ test("rules tab: households, add and delete a mutual exclusion, draw settings", 
   await page.waitForURL(/tab=participants/);
 
   await page.getByRole("link", { name: "Rules" }).click();
-  await expect(page.getByText("mensah: Ama Mensah, Kofi Mensah")).toBeVisible();
+  await expect(page.getByText("Ama Mensah, Kofi Mensah")).toBeVisible();
   const chips = page.getByRole("list", { name: "Exclusion rules" }).getByRole("listitem");
   await expect(chips).toHaveCount(2); // Jane ✕ John (mutual), John ✕ Ama (mutual after import)
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FormError } from "@/components/form-bits";
 import { GroupForm, type GroupFormValues } from "@/components/group-form";
 import { deleteGroup, updateGroup } from "./actions";
@@ -17,23 +18,37 @@ export function GroupDetails({
   initial: GroupFormValues;
   currencies: string[];
 }) {
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <details className="rounded-lg border p-3 print:hidden">
-      <summary className="cursor-pointer text-sm font-medium">Edit group details</summary>
-      <div className="grid gap-8 pt-4">
-        <GroupForm currencies={currencies} initial={initial} submitLabel="Save details" onSubmit={(v) => updateGroup(groupId, v)} />
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="secondary" className="print:hidden" />}>Edit details</DialogTrigger>
+      <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Group details</DialogTitle>
+          <DialogDescription>Participants see these on their result page.</DialogDescription>
+        </DialogHeader>
+        <GroupForm
+          currencies={currencies}
+          initial={initial}
+          submitLabel="Save details"
+          onSubmit={async (v) => {
+            const r = await updateGroup(groupId, v);
+            if (r.ok) setOpen(false);
+            return r;
+          }}
+        />
         <form
-          className="grid max-w-lg gap-3"
+          className="mt-4 grid gap-3 border-t pt-6"
           onSubmit={async (e) => {
             e.preventDefault();
             const r = await deleteGroup(groupId, String(new FormData(e.currentTarget).get("confirm") ?? ""));
             if (r && !r.ok) setError(r.error);
           }}
         >
-          <h2 className="font-medium text-destructive">Delete group</h2>
-          <p className="text-sm text-muted-foreground">
-            Deletes every participant, rule, draw and reveal link in this group. This can&apos;t be undone.
+          <h3 className="text-[17px] font-semibold text-destructive">Delete group</h3>
+          <p className="text-[15px] text-ink-2">
+            Deletes every participant, rule, draw and private link in this group. You can&apos;t undo this.
           </p>
           <FormError message={error} />
           <Field id="confirm-delete" name="confirm" label={`Type "${groupName}" to confirm`} autoComplete="off" />
@@ -41,7 +56,7 @@ export function GroupDetails({
             Delete group
           </Button>
         </form>
-      </div>
-    </details>
+      </DialogContent>
+    </Dialog>
   );
 }

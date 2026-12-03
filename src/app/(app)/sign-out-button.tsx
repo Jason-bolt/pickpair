@@ -1,15 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
   const router = useRouter();
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <button
+      type="button"
+      className="ml-auto rounded-md text-ink/70 hover:text-ink sm:ml-0"
       onClick={async () => {
         await authClient.signOut();
         router.push("/login");
@@ -17,6 +16,6 @@ export function SignOutButton() {
       }}
     >
       Sign out
-    </Button>
+    </button>
   );
 }

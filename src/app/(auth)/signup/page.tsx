@@ -4,16 +4,24 @@ import Link from "next/link";
 import { countryOptions, isCountry } from "@/lib/countries";
 import { SignupForm } from "./signup-form";
 
-export const metadata: Metadata = { title: "Sign up" };
+export const metadata: Metadata = {
+  title: "Create a free account",
+  description: "Start a free Secret Santa draw in minutes. Only the organizer needs an account.",
+  alternates: { canonical: "/signup" },
+  robots: { index: true, follow: true },
+};
 
 export default async function SignupPage() {
   const ip = (await headers()).get("x-vercel-ip-country")?.toUpperCase() ?? "";
   return (
     <>
-      <h1 className="text-2xl font-semibold">Create your account</h1>
+      <div className="grid gap-2 text-center">
+        <h1 className="title-2">Create your account</h1>
+        <p className="text-[15px] text-ink-2">Free. Only organizers need an account.</p>
+      </div>
       <SignupForm countries={countryOptions()} defaultCountry={isCountry(ip) ? ip : "US"} />
-      <p className="text-sm text-muted-foreground">
-        Already have an account? <Link className="underline" href="/login">Log in</Link>
+      <p className="text-center text-[15px] text-ink-2">
+        Already have an account? <Link className="text-link" href="/login">Log in</Link>
       </p>
     </>
   );

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Field, FormError, FormNotice, selectClass } from "@/components/form-bits";
+import { Field, FormError, FormNotice, selectClass, textareaClass } from "@/components/form-bits";
 import { groupSchema } from "@/lib/validation";
 import { fieldErrors } from "@/lib/zod-errors";
 import type { ActionResult } from "@/lib/action";
@@ -38,7 +38,7 @@ export function GroupForm({
 
   return (
     <form
-      className="grid max-w-lg gap-4"
+      className="grid gap-5"
       noValidate
       onSubmit={async (e) => {
         e.preventDefault();
@@ -66,7 +66,7 @@ export function GroupForm({
       <FormNotice message={notice} />
       <Field id="name" name="name" label="Group name" defaultValue={initial.name} maxLength={60} error={errors.name} />
       <Field id="occasion" name="occasion" label="Occasion (optional)" defaultValue={initial.occasion} maxLength={60} error={errors.occasion} />
-      <div className="grid grid-cols-[1fr_8rem] gap-3">
+      <div className="grid grid-cols-[1fr_8.5rem] gap-3">
         <Field
           id="budgetAmount"
           name="budgetAmount"
@@ -75,8 +75,8 @@ export function GroupForm({
           defaultValue={initial.budgetAmount}
           error={errors.budgetAmount}
         />
-        <div className="grid content-start gap-1.5">
-          <Label htmlFor="budgetCurrency">Currency</Label>
+        <div className="grid content-start gap-2">
+          <Label htmlFor="budgetCurrency" className="text-[15px] font-medium">Currency</Label>
           <select id="budgetCurrency" name="budgetCurrency" defaultValue={initial.budgetCurrency} className={selectClass}>
             {currencies.map((c) => (
               <option key={c} value={c}>
@@ -84,12 +84,12 @@ export function GroupForm({
               </option>
             ))}
           </select>
-          {errors.budgetCurrency && <p className="text-sm text-destructive">{errors.budgetCurrency}</p>}
+          {errors.budgetCurrency && <p className="text-[14px] text-destructive">{errors.budgetCurrency}</p>}
         </div>
       </div>
       <Field id="exchangeDate" name="exchangeDate" type="date" label="Exchange date (optional)" defaultValue={initial.exchangeDate} error={errors.exchangeDate} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="notes">Notes for participants (optional)</Label>
+      <div className="grid gap-2">
+        <Label htmlFor="notes" className="text-[15px] font-medium">Notes for participants (optional)</Label>
         <textarea
           id="notes"
           name="notes"
@@ -97,17 +97,20 @@ export function GroupForm({
           maxLength={500}
           defaultValue={initial.notes}
           aria-invalid={errors.notes ? true : undefined}
-          className="rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className={textareaClass}
         />
-        {errors.notes && <p className="text-sm text-destructive">{errors.notes}</p>}
+        {errors.notes && <p className="text-[14px] text-destructive">{errors.notes}</p>}
       </div>
       {showIncludeMe && (
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="adminParticipates" className="size-4" />
-          Include me in the draw
+        <label className="flex items-start gap-3 rounded-xl bg-band px-4 py-3">
+          <input type="checkbox" name="adminParticipates" className="mt-1" />
+          <span className="grid">
+            <span>Include me in the draw</span>
+            <span className="text-[14px] text-ink-2">You&apos;ll still see every pairing. Your own is hidden until you choose to see it.</span>
+          </span>
         </label>
       )}
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" size="lg" disabled={pending} className="justify-self-start">
         {pending ? "Saving…" : submitLabel}
       </Button>
     </form>

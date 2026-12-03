@@ -108,19 +108,22 @@ export function ParticipantsTable({
     if (handle(r, row.key)) setRows((rs) => rs.filter((x) => x.key !== row.key));
   }
 
+  const ghost =
+    "h-10 rounded-lg text-[15px] md:border-transparent md:bg-transparent md:hover:border-hairline md:focus-visible:bg-white disabled:bg-transparent";
+
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       <FormNotice message={notice} />
       <FormError message={error} />
       {locked && (
-        <p role="note" className="rounded-md bg-muted p-2 text-sm">
-          The draw is locked. Cancel or start a new draw to change the roster. You can still edit names and contact details.
+        <p role="note" className="rounded-xl bg-white px-4 py-3 text-[15px]">
+          The draw is locked, so nobody can be added or removed. You can still fix names and contact details.
         </p>
       )}
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-start gap-3 rounded-[18px] bg-white px-5 py-4">
         <input
           type="checkbox"
-          className="size-4"
+          className="mt-1"
           defaultChecked={adminParticipates}
           disabled={locked}
           onChange={async (e) => {
@@ -137,27 +140,34 @@ export function ParticipantsTable({
             }
           }}
         />
-        Include me in the draw
+        <span className="grid">
+          <span>Include me in the draw</span>
+          <span className="text-[14px] text-ink-2">Your own pairing stays hidden until you choose to see it.</span>
+        </span>
       </label>
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[44rem] text-sm">
-          <thead className="bg-muted/50 text-left">
+      <div className="rounded-[18px] bg-white md:p-2">
+        <table className="w-full text-[15px] max-md:block">
+          <thead className="text-left text-[13px] text-ink-2 max-md:hidden">
             <tr>
               {FIELDS.map(({ f, label }) => (
-                <th key={f} scope="col" className="px-2 py-2 font-medium">
+                <th key={f} scope="col" className="px-3 pt-3 pb-2 font-normal">
                   {label}
                 </th>
               ))}
-              <th scope="col" className="px-2 py-2">
+              <th scope="col" className="px-3 pt-3 pb-2">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {rows.map((row, i) => {
               const errs = errors[row.key] ?? {};
               return (
-                <tr key={row.key} className="border-t align-top" data-testid="participant-row">
+                <tr
+                  key={row.key}
+                  className="align-top max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-2 max-md:border-b max-md:border-border max-md:p-4 max-md:last:border-0 md:border-t md:border-border"
+                  data-testid="participant-row"
+                >
                   {FIELDS.map(({ f, label, type }) => {
                     const id = `p-${i}-${f}`;
                     const warn =
@@ -166,14 +176,19 @@ export function ParticipantsTable({
                         : null;
                     const msg = errs[f] ?? warn;
                     return (
-                      <td key={f} className="px-2 py-1.5">
-                        <div className="flex items-center gap-1">
+                      <td key={f} className={`px-1 py-1 max-md:block max-md:px-0 ${f === "name" ? "max-md:col-span-2" : ""}`}>
+                        <span aria-hidden="true" className="block pb-1 text-[12px] text-ink-2 md:hidden">
+                          {label}
+                        </span>
+                        <div className="flex items-center gap-2">
                           <Input
                             id={id}
                             type={type ?? "text"}
                             aria-label={`${label}${row.name ? ` for ${row.name}` : ""}`}
                             aria-invalid={errs[f] ? true : undefined}
                             aria-describedby={msg ? `${id}-msg` : undefined}
+                            placeholder={f === "name" ? "Name" : ""}
+                            className={`${ghost} ${f === "name" ? "font-medium" : ""}`}
                             value={row[f]}
                             disabled={locked && (f === "household" || !row.id)}
                             onChange={(e) => setField(row.key, f, e.target.value)}
@@ -182,41 +197,45 @@ export function ParticipantsTable({
                           {f === "name" && row.isAdmin && <Badge variant="secondary">You</Badge>}
                         </div>
                         {msg && (
-                          <p id={`${id}-msg`} className={errs[f] ? "pt-1 text-destructive" : "pt-1 text-amber-700 dark:text-amber-400"}>
+                          <p id={`${id}-msg`} className={errs[f] ? "px-3 pt-1 text-[13px] text-destructive max-md:px-0" : "px-3 pt-1 text-[13px] text-amber-700 max-md:px-0"}>
                             {msg}
                           </p>
                         )}
                       </td>
                     );
                   })}
-                  <td className="px-2 py-1.5">
+                  <td className="px-1 py-1 text-right md:py-2 max-md:col-span-2 max-md:block max-md:px-0 max-md:text-left">
                     <Button
                       variant="ghost"
                       size="sm"
+                      className="text-destructive hover:bg-destructive/8 max-md:-ml-3.5"
                       disabled={locked}
                       aria-label={`Remove ${row.name || "new row"}`}
                       onClick={() => remove(row)}
                     >
                       Remove
                     </Button>
-                    {errs._ && <p className="pt-1 text-destructive">{errs._}</p>}
+                    {errs._ && <p className="pt-1 text-[13px] text-destructive">{errs._}</p>}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        {rows.length === 0 && <p className="px-5 py-10 text-center text-ink-2">No one yet. Add people one by one or import a CSV.</p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 max-md:border-t max-md:border-border md:px-3">
+          <Button
+            variant="secondary"
+            disabled={locked}
+            onClick={() =>
+              setRows((rs) => [...rs, { id: null, key: crypto.randomUUID(), name: "", email: "", phone: "", household: "", isAdmin: false }])
+            }
+          >
+            Add person
+          </Button>
+          <p className="text-[13px] text-ink-2">Changes save when you leave a field. Same household means they never draw each other.</p>
+        </div>
       </div>
-      <Button
-        variant="outline"
-        className="justify-self-start"
-        disabled={locked}
-        onClick={() =>
-          setRows((rs) => [...rs, { id: null, key: crypto.randomUUID(), name: "", email: "", phone: "", household: "", isAdmin: false }])
-        }
-      >
-        Add row
-      </Button>
     </div>
   );
 }

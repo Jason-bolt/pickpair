@@ -26,12 +26,14 @@ type DrawData = { id: string; status: "draft" | "locked"; N: number; redrawCount
 export function DrawPanel({
   groupId,
   groupName,
+  shareFacts,
   names,
   preflight,
   draw,
 }: {
   groupId: string;
   groupName: string;
+  shareFacts: string;
   names: Record<string, string>;
   preflight: { eligible: number; N: number; rules: number; households: number; avoidRepeats: boolean };
   draw: DrawData | null;
@@ -55,50 +57,82 @@ export function DrawPanel({
   }
 
   const failurePanel = failure && (
-    <div role="alert" className="grid gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
-      <p className="font-medium text-destructive">This draw isn&apos;t possible</p>
-      <p>{failure}</p>
-      <Link className="justify-self-start underline" href={`/groups/${groupId}?tab=rules`}>
+    <div role="alert" className="grid gap-2 rounded-[18px] border border-destructive/20 bg-destructive/5 p-6 text-[15px]">
+      <p className="text-[17px] font-semibold text-destructive">This draw isn&apos;t possible</p>
+      <p className="max-w-[60ch]">{failure}</p>
+      <Link className="text-link justify-self-start" href={`/groups/${groupId}?tab=rules`}>
         Go to the Rules tab
       </Link>
     </div>
   );
 
   if (!draw) {
+    const { eligible, N, rules, households, avoidRepeats } = preflight;
+    const people = `${eligible} ${eligible === 1 ? "person" : "people"}`;
+    const gifts = `${N} ${N === 1 ? "gift" : "gifts"} each`;
+    const extra = [
+      rules > 0 && `${rules} ${rules === 1 ? "exclusion" : "exclusions"}`,
+      households > 0 && `${households} ${households === 1 ? "household" : "households"}`,
+    ].filter(Boolean);
     return (
-      <div className="grid gap-4">
-        <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-1 rounded-lg border p-4 text-sm">
-          <dt>Eligible participants</dt>
-          <dd className="font-medium">{preflight.eligible}</dd>
-          <dt>Gifts per person</dt>
-          <dd className="font-medium">{preflight.N}</dd>
-          <dt>Exclusion rules</dt>
-          <dd className="font-medium">{preflight.rules}</dd>
-          <dt>Households</dt>
-          <dd className="font-medium">{preflight.households}</dd>
-          <dt>Avoid repeating recent pairings</dt>
-          <dd className="font-medium">{preflight.avoidRepeats ? "On" : "Off"}</dd>
-        </dl>
-        <FormError message={error} />
+      <div className="grid gap-5">
+        <div className="grid justify-items-start gap-5 rounded-[28px] bg-white p-8 sm:p-12">
+          <h2 className="title-1">Ready to draw</h2>
+          <p className="intro max-w-[36rem]">
+            {people}, {gifts}.{extra.length > 0 && ` ${extra.join(" and ")}.`}{" "}
+            {avoidRepeats ? "Recent pairings are avoided." : "Repeat pairings are allowed."} Only you will see the result
+            until you lock it.
+          </p>
+          <FormError message={error} />
+          <Button size="lg" disabled={pending} onClick={() => run(() => createDraw(groupId))}>
+            {pending ? "Drawing…" : "Draw names"}
+          </Button>
+        </div>
         {failurePanel}
-        <Button className="justify-self-start" disabled={pending} onClick={() => run(() => createDraw(groupId))}>
-          {pending ? "Drawing…" : "Draw names"}
-        </Button>
       </div>
     );
   }
 
   const locked = draw.status === "locked";
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={locked ? "default" : "secondary"}>{locked ? "Locked" : "Draft"}</Badge>
-        <span className="text-sm text-muted-foreground">
-          {locked ? "Share each person's private link." : "Only you can see this draft. Lock it to create links."}
-        </span>
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-1">
+          <h2 className="title-2">{locked ? "Locked" : "Draft"}</h2>
+          <p className="text-[15px] text-ink-2">
+            {locked
+              ? "Send each person their private link."
+              : `Only you can see this. Redraws so far: ${draw.redrawCount}.`}
+          </p>
+        </div>
+        {locked ? (
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <a className={buttonVariants({ variant: "secondary" })} href={`/groups/${groupId}/draws/${draw.id}/export.csv`}>
+              Export CSV
+            </a>
+            <Link className={buttonVariants({ variant: "secondary" })} href={`/groups/${groupId}/draws/${draw.id}/print`}>
+              Print
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" disabled={pending} onClick={() => run(() => redraw(groupId, draw.id), draw.N)}>
+              Redraw
+            </Button>
+            <SwapDialog groupId={groupId} draw={draw} />
+            <ConfirmDialog
+              primary
+              trigger="Lock & create links"
+              title="Lock this draw?"
+              description="Pairings can't be changed after locking. Each person gets a private link. You can still cancel the draw later."
+              confirm="Lock & create links"
+              onConfirm={() => lockDraw(groupId, draw.id)}
+            />
+          </div>
+        )}
       </div>
       {draw.relaxed > 0 && (
-        <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-[15px] text-amber-900">
           {draw.relaxed === 1
             ? "Pairings from your oldest previous draw were allowed so this draw could work."
             : `Pairings from your ${draw.relaxed} oldest previous draws were allowed so this draw could work.`}
@@ -106,74 +140,78 @@ export function DrawPanel({
       )}
       <FormError message={error} />
       {failurePanel}
-      <PairingTable groupId={groupId} groupName={groupName} draw={draw} onError={setError} />
+      <PairingTable groupId={groupId} groupName={groupName} shareFacts={shareFacts} draw={draw} onError={setError} />
       {!locked ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" disabled={pending} onClick={() => run(() => redraw(groupId, draw.id), draw.N)}>
-            Redraw
-          </Button>
-          <span className="text-sm text-muted-foreground">Redraws so far: {draw.redrawCount}</span>
-          <SwapDialog groupId={groupId} draw={draw} />
-          <Button variant="ghost" disabled={pending} onClick={() => confirm("Discard this draft?") && run(() => discardDraft(groupId, draw.id))}>
-            Discard
-          </Button>
-          <ConfirmDialog
-            trigger="Lock & create links"
-            title="Lock this draw?"
-            description="Pairings can't be changed after locking. Each participant gets a private link. You can still cancel the draw later."
-            confirm="Lock & create links"
-            onConfirm={() => lockDraw(groupId, draw.id)}
-          />
-        </div>
+        <Button
+          variant="ghost"
+          className="justify-self-start text-destructive hover:bg-destructive/8"
+          disabled={pending}
+          onClick={() => confirm("Discard this draft?") && run(() => discardDraft(groupId, draw.id))}
+        >
+          Discard
+        </Button>
       ) : (
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <a className={buttonVariants({ variant: "outline" })} href={`/groups/${groupId}/draws/${draw.id}/export.csv`}>
-            Export CSV
-          </a>
-          <Link className={buttonVariants({ variant: "outline" })} href={`/groups/${groupId}/draws/${draw.id}/print`}>
-            Print
-          </Link>
-          <ConfirmDialog
-            trigger="Start a new draw"
-            title="Start a new draw?"
-            description="This draw is archived and its links stop working. Its pairings are avoided in the next draw when repeat avoidance is on."
-            confirm="Start a new draw"
-            onConfirm={() => startNewDraw(groupId, draw.id)}
-          />
-          <CancelDialog groupId={groupId} groupName={groupName} drawId={draw.id} />
+        <div className="grid gap-4 rounded-[18px] bg-white p-6 sm:flex sm:items-center sm:justify-between print:hidden">
+          <div className="grid gap-1">
+            <p className="font-medium">Done with this draw?</p>
+            <p className="text-[15px] text-ink-2">
+              Start a new one next year (these pairings are avoided), or cancel it if something went wrong.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ConfirmDialog
+              trigger="Start a new draw"
+              title="Start a new draw?"
+              description="This draw is archived and its links stop working. Its pairings are avoided in the next draw when repeat avoidance is on."
+              confirm="Start a new draw"
+              onConfirm={() => startNewDraw(groupId, draw.id)}
+            />
+            <CancelDialog groupId={groupId} groupName={groupName} drawId={draw.id} />
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function PairingTable({ groupId, groupName, draw, onError }: { groupId: string; groupName: string; draw: DrawData; onError: (e: string) => void }) {
+function PairingTable({ groupId, groupName, shareFacts, draw, onError }: { groupId: string; groupName: string; shareFacts: string; draw: DrawData; onError: (e: string) => void }) {
   const locked = draw.status === "locked";
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[36rem] text-sm">
-        <caption className="sr-only">Pairings</caption>
-        <thead className="bg-muted/50 text-left">
+    <div className="rounded-[18px] bg-white px-2 sm:px-4">
+      <table className="w-full text-[15px] max-sm:block">
+        <caption className="sr-only">Pairings: who gives to whom</caption>
+        <thead className="sr-only">
           <tr>
-            <th scope="col" className="px-3 py-2 font-medium">Giver</th>
-            <th scope="col" className="px-3 py-2 font-medium">Gives to</th>
-            {locked && (
-              <th scope="col" className="px-3 py-2 font-medium">Private link</th>
-            )}
+            <th scope="col">Giver</th>
+            <th scope="col">Gives to</th>
+            {locked && <th scope="col">Private link</th>}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {draw.rows.map((r) => (
-            <tr key={r.giverId} className="border-t align-top" data-testid="pairing-row">
-              <th scope="row" className="px-3 py-2 text-left font-normal">
-                {r.giver} {r.isAdmin && <Badge variant="secondary">You</Badge>}
+            <tr
+              key={r.giverId}
+              className="border-b border-border last:border-0 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:py-3"
+              data-testid="pairing-row"
+            >
+              <th scope="row" className="py-3.5 pr-3 pl-2 text-left font-medium whitespace-nowrap max-sm:col-span-2 max-sm:py-0">
+                <span className="inline-flex items-center gap-2">
+                  {r.giver}
+                  {r.isAdmin && <Badge variant="secondary">You</Badge>}
+                </span>
               </th>
-              <td className="px-3 py-2">
-                <Receivers names={r.assignments.map((a) => a.receiver).join(", ")} blur={r.isAdmin} />
+              <td className="py-3.5 pr-3 max-sm:col-span-2 max-sm:py-0 max-sm:pl-2">
+                <span className="inline-flex flex-wrap items-center gap-2.5">
+                  <svg viewBox="0 0 20 12" className="h-3 w-5 shrink-0 text-[#a0185a]" aria-hidden="true">
+                    <path d="M1 6h16m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="sr-only">gives to</span>
+                  <Receivers names={r.assignments.map((a) => a.receiver).join(", ")} blur={r.isAdmin} />
+                </span>
               </td>
               {locked && (
-                <td className="px-3 py-2">
-                  <LinkActions groupId={groupId} groupName={groupName} drawId={draw.id} row={r} onError={onError} />
+                <td className="py-3 pr-2 max-sm:col-span-2 max-sm:pt-2 max-sm:pb-0 max-sm:pl-2">
+                  <LinkActions groupId={groupId} groupName={groupName} shareFacts={shareFacts} drawId={draw.id} row={r} onError={onError} />
                 </td>
               )}
             </tr>
@@ -190,25 +228,36 @@ function Receivers({ names, blur }: { names: string; blur: boolean }) {
   if (shown) return <span data-testid="receivers">{names}</span>;
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden className="blur-sm select-none">{names}</span>
-      <Button size="xs" variant="outline" aria-label="Reveal mine: show who I give to" onClick={() => setShown(true)}>
+      <span aria-hidden className="blur-[6px] select-none">{names}</span>
+      <Button size="xs" variant="secondary" aria-label="Reveal mine: show who I give to" onClick={() => setShown(true)}>
         Reveal mine
       </Button>
     </span>
   );
 }
 
-function LinkActions({ groupId, groupName, drawId, row, onError }: { groupId: string; groupName: string; drawId: string; row: Row; onError: (e: string) => void }) {
+function LinkActions({ groupId, groupName, shareFacts, drawId, row, onError }: { groupId: string; groupName: string; shareFacts: string; drawId: string; row: Row; onError: (e: string) => void }) {
   const [copied, setCopied] = useState(false);
   if (!row.url) return <span className="text-muted-foreground">No link</span>;
-  const text = `Hi ${row.giver}! Your ${groupName} draw result is ready: ${row.url}`;
+  // Link on its own line so WhatsApp builds the preview card from it.
+  const text = [
+    `Hi ${row.giver.split(/\s+/)[0]}! 🎁 Names have been drawn for ${groupName}.`,
+    `Open your private link to see who you're buying for. Please keep it a secret and don't forward it:`,
+    row.url,
+    shareFacts,
+  ].filter(Boolean).join("\n\n");
   const wa = `https://wa.me/${row.phone ? row.phone.replace(/^\+/, "") : ""}?text=${encodeURIComponent(text)}`;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {row.opened && <Badge variant="outline">Opened</Badge>}
+    <div className="flex flex-wrap items-center justify-end gap-1.5 max-sm:justify-start">
+      {row.opened && (
+        <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] text-green-700">
+          <span className="size-1.5 rounded-full bg-green-600" aria-hidden="true" />
+          Opened
+        </span>
+      )}
       <Button
         size="xs"
-        variant="outline"
+        variant="secondary"
         aria-label={`Copy link for ${row.giver}`}
         data-url={row.url}
         onClick={async () => {
@@ -219,12 +268,13 @@ function LinkActions({ groupId, groupName, drawId, row, onError }: { groupId: st
       >
         {copied ? "Copied" : "Copy link"}
       </Button>
-      <a className={buttonVariants({ size: "xs", variant: "outline" })} href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Share ${row.giver}'s link on WhatsApp`}>
+      <a className={buttonVariants({ size: "xs", variant: "secondary" })} href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Share ${row.giver}'s link on WhatsApp`}>
         WhatsApp
       </a>
       <Button
         size="xs"
         variant="ghost"
+        className="text-ink-2 hover:text-ink"
         aria-label={`Reissue link for ${row.giver}`}
         onClick={async () => {
           if (!confirm(`Reissue ${row.giver}'s link? The old link stops working.`)) return;
@@ -244,7 +294,7 @@ function SwapDialog({ groupId, draw }: { groupId: string; draw: DrawData }) {
   const options = draw.rows.flatMap((r) => r.assignments.map((a) => ({ id: a.id, label: `${r.giver} → ${a.receiver}` })));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>Swap</DialogTrigger>
+      <DialogTrigger render={<Button variant="secondary" />}>Swap</DialogTrigger>
       <DialogContent>
         <form
           className="grid gap-4"
@@ -264,8 +314,8 @@ function SwapDialog({ groupId, draw }: { groupId: string; draw: DrawData }) {
           </DialogHeader>
           <FormError message={error} />
           {(["a1", "a2"] as const).map((k, i) => (
-            <div key={k} className="grid gap-1.5">
-              <Label htmlFor={k}>{i === 0 ? "First pairing" : "Second pairing"}</Label>
+            <div key={k} className="grid gap-2">
+              <Label htmlFor={k} className="text-[15px] font-medium">{i === 0 ? "First pairing" : "Second pairing"}</Label>
               <select id={k} name={k} className={selectClass} defaultValue={options[i]?.id}>
                 {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
@@ -287,7 +337,9 @@ function ConfirmDialog({
   confirm: confirmLabel,
   onConfirm,
   children,
+  primary,
 }: {
+  primary?: boolean;
   trigger: string;
   title: string;
   description: string;
@@ -299,7 +351,7 @@ function ConfirmDialog({
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>{trigger}</DialogTrigger>
+      <DialogTrigger render={<Button variant={primary ? "default" : "secondary"} />}>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

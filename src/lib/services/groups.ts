@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "@/db";
-import { draws, groups, participants, user } from "@/db/schema";
+import { groups, participants, user } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { groupSchema, nameKey } from "@/lib/validation";
 import { assertUuid, NotFoundError, UserError } from "./errors";
@@ -41,8 +41,8 @@ export async function listGroups(userId: string) {
       id: groups.id,
       name: groups.name,
       exchangeDate: groups.exchangeDate,
-      participantCount: sql<number>`(select count(*)::int from ${participants} where ${participants.groupId} = ${groups.id})`,
-      drawStatus: sql<string | null>`(select ${draws.status} from ${draws} where ${draws.groupId} = ${groups.id} and ${draws.status} in ('draft','locked') limit 1)`,
+      participantCount: sql<number>`(select count(*)::int from "participants" p where p.group_id = "groups"."id")`,
+      drawStatus: sql<"draft" | "locked" | null>`(select d.status from "draws" d where d.group_id = "groups"."id" and d.status in ('draft','locked') limit 1)`,
     })
     .from(groups)
     .where(eq(groups.ownerId, userId))

@@ -23,7 +23,7 @@ export function ProfileForm({
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       noValidate
       onSubmit={async (e) => {
         e.preventDefault();
@@ -37,8 +37,8 @@ export function ProfileForm({
     >
       <FormNotice message={msg} />
       <Field id="name" name="name" label="Name" defaultValue={name} error={errors.name} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="defaultCountry">Default country</Label>
+      <div className="grid gap-2">
+        <Label htmlFor="defaultCountry" className="text-[15px] font-medium">Default country</Label>
         <select id="defaultCountry" name="defaultCountry" defaultValue={defaultCountry} className={selectClass}>
           {countries.map((c) => (
             <option key={c.code} value={c.code}>
@@ -57,7 +57,7 @@ export function PasswordForm() {
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       noValidate
       onSubmit={async (e) => {
         e.preventDefault();
@@ -91,7 +91,7 @@ export function DeleteAccount() {
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       onSubmit={async (e) => {
         e.preventDefault();
         const r = await deleteAccount(String(new FormData(e.currentTarget).get("confirm") ?? ""));

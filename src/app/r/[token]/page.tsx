@@ -1,11 +1,33 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { Mark } from "@/components/brand";
 import { lookupReveal } from "@/lib/services/reveal";
 import { formatBudget, formatDate } from "@/lib/format";
 import { Inactive } from "../inactive";
+import { RevealCard } from "./reveal-card";
 
-export const metadata: Metadata = { title: "Your draw result", robots: { index: false, follow: false } };
+const noindex = { index: false, follow: false } as const;
+
+/** What WhatsApp, iMessage and Slack show when the link is pasted. Never names the receiver. */
+export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
+  const r = await lookupReveal((await params).token);
+  if (r.state !== "active") return { title: "Link no longer active", description: "Ask your organizer for a new link.", robots: noindex };
+  const first = r.name.split(/\s+/)[0];
+  const facts = [
+    formatBudget(r.group.budgetMinor, r.group.budgetCurrency, "en") && `Budget ${formatBudget(r.group.budgetMinor, r.group.budgetCurrency, "en")}`,
+    formatDate(r.group.exchangeDate, "en") && `exchange on ${formatDate(r.group.exchangeDate, "en")}`,
+  ].filter(Boolean);
+  const title = `${first}, your ${r.group.name} draw is ready`;
+  const description = `Open your private link to see who you're buying for.${facts.length ? ` ${facts.join(", ")}.` : ""} Keep it secret!`;
+  return {
+    title: { absolute: title },
+    description,
+    robots: noindex,
+    openGraph: { title, description, type: "website", siteName: process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 /** First language from Accept-Language, for Intl formatting on the server (§3.1 O6). */
 async function viewerLocale() {
@@ -28,43 +50,53 @@ export default async function RevealPage({ params }: PageProps<"/r/[token]">) {
   const drawn = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(r.lockedAt);
 
   return (
-    <main className="mx-auto grid w-full max-w-md flex-1 content-center gap-6 px-4 py-12">
-      <p className="text-center text-sm font-medium text-muted-foreground">{process.env.NEXT_PUBLIC_APP_NAME}</p>
-      <div className="grid gap-1 text-center">
-        <h1 className="text-xl font-semibold break-words">{r.group.name}</h1>
-        {r.group.occasion && <p className="text-muted-foreground">{r.group.occasion}</p>}
-      </div>
-      <div className="grid gap-2 rounded-xl border p-6 text-center">
-        <p>Hi {r.name}, you&apos;re buying for:</p>
-        <p className="text-2xl font-semibold break-words" data-testid="receivers">
-          {r.receivers.join(", ")}
+    <main className="flex-1 bg-band px-5 pt-8 pb-16">
+      <div className="mx-auto grid w-full max-w-[420px] gap-8">
+        <p className="flex items-center justify-center gap-2 text-[15px] font-semibold tracking-[-0.02em]">
+          <Mark className="size-5" />
+          {process.env.NEXT_PUBLIC_APP_NAME}
         </p>
+        <div className="grid gap-1 text-center">
+          <h1 className="title-2 break-words">{r.group.name}</h1>
+          {r.group.occasion && <p className="text-ink-2">{r.group.occasion}</p>}
+        </div>
+
+        <RevealCard token={token} name={r.name} receivers={r.receivers} groupName={r.group.name} />
+
+        {(budget || date || r.group.notes) && (
+          <div className="grid gap-4 rounded-[18px] bg-white p-6 text-[15px]">
+            {(budget || date) && (
+              <dl className="grid grid-cols-2 gap-4">
+                {budget && (
+                  <div>
+                    <dt className="text-[13px] text-ink-2">Budget</dt>
+                    <dd className="text-[19px] font-semibold tracking-[-0.02em]">{budget}</dd>
+                  </div>
+                )}
+                {date && (
+                  <div>
+                    <dt className="text-[13px] text-ink-2">Exchange date</dt>
+                    <dd className="text-[19px] font-semibold tracking-[-0.02em]">{date}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {r.group.notes && (
+              <section aria-label="Notes from your organizer" className={budget || date ? "border-t border-border pt-4" : ""}>
+                <p className="pb-1 text-[13px] text-ink-2">From your organizer</p>
+                <p className="whitespace-pre-wrap break-words">{r.group.notes}</p>
+              </section>
+            )}
+          </div>
+        )}
+
+        <div className="grid gap-2 text-center text-[13px] text-ink-2">
+          <p>Keep it secret. Anyone with this link can see your result, so don&apos;t forward it.</p>
+          <p>
+            Drawn on {drawn}. Redraws before locking: {r.redrawCount}.
+          </p>
+        </div>
       </div>
-      {(budget || date) && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {budget && (
-            <>
-              <dt className="text-muted-foreground">Budget</dt>
-              <dd>{budget}</dd>
-            </>
-          )}
-          {date && (
-            <>
-              <dt className="text-muted-foreground">Exchange date</dt>
-              <dd>{date}</dd>
-            </>
-          )}
-        </dl>
-      )}
-      {r.group.notes && (
-        <section aria-label="Notes from your organizer" className="rounded-lg bg-muted p-4 text-sm whitespace-pre-wrap break-words">
-          {r.group.notes}
-        </section>
-      )}
-      <p className="text-sm">🤫 Keep it secret! Don&apos;t share this page: anyone with the link can see your result.</p>
-      <p className="text-xs text-muted-foreground">
-        Drawn on {drawn}. Redraws before locking: {r.redrawCount}.
-      </p>
     </main>
   );
 }

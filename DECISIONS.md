@@ -89,7 +89,7 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 
 - **Status codes.** Unknown or malformed tokens return 404 with the neutral page. Revoked links and cancelled or archived draws return 200 with the same neutral page, so the page never says why (§8.7).
 - **Locale on the reveal page** comes from the first `Accept-Language` entry (the page is server-rendered with no client JS); dates are formatted in UTC so the stored day doesn't shift.
-- **"Opened"** is set on the first GET of an active link. Link previewers (e.g. WhatsApp's unfurler) can trigger it too; that's a known limitation.
+- **"Opened"** was set on the first GET of an active link, so link previewers could trigger it. Superseded in the redesign: see "Link previews and SEO".
 - **Reissue** lives in the locked view next to Copy link / WhatsApp, behind a `confirm()`.
 - **Phase 1 e2e and swaps.** With the spec's example CSV plus a mutual exclusion, every valid draw differs from every other in at least three places, so no single swap is valid. `e2e/phase1.spec.ts` attempts a swap and accepts the server's refusal; `e2e/draw.spec.ts` covers an accepted swap on a looser group.
 - **The Stop-messages footer link** (§8.7) is Phase 2 and isn't rendered.
@@ -101,3 +101,12 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Contrast fix.** The light-theme `--destructive` token is darkened from shadcn's default to `oklch(0.505 0.213 27.518)` (about Tailwind red-700) so destructive buttons on their 10% tint meet AA.
 - **Accessibility checks.** `e2e/a11y.spec.ts` runs axe-core (WCAG 2.1 A/AA) on every main page and checks there's no horizontal page scroll at 360 px. `scripts/lighthouse-a11y.mts` runs Lighthouse's accessibility category; the M8 run scored 100 on all 12 main pages.
 - **Lighthouse runs against the dev server** with Playwright's bundled Chromium. Accessibility scores don't depend on build mode.
+
+## Redesign, link previews and SEO
+
+- **"Opened" means revealed.** The reveal page is read-only; the first tap on Reveal records `first_opened_at` through a server action. WhatsApp, iMessage and Slack fetch the page to build previews, and that no longer counts as an open.
+- **Reveal-link previews** carry the person's first name, group, budget and date, plus a 1200×630 image (`r/[token]/opengraph-image.tsx`). They never contain the receiver. Inactive links get a neutral card.
+- **`/r/` is not blocked in robots.txt.** Some preview bots (X's) obey robots.txt, so blocking it would remove their cards. Reveal links stay out of search through the `noindex` meta tag and `X-Robots-Tag` header.
+- **Indexing.** Only the landing page, sign-up, log-in and legal pages are indexable. The app and the other auth pages are `noindex`. The landing page carries WebApplication and FAQPage JSON-LD. Lighthouse SEO and best-practices scored 100 on every public page.
+- **Share images use Geist Regular** (bundled with `next/og`), so no font files are shipped.
+

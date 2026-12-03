@@ -24,13 +24,13 @@ export function ExclusionsEditor({ groupId, locked, rules, people }: { groupId: 
       <FormNotice message={notice} />
       <FormError message={error} />
       {rules.length === 0 ? (
-        <p className="text-sm">No exclusions yet.</p>
+        <p className="text-[15px] text-ink-2">No exclusions yet.</p>
       ) : (
         <ul className="flex flex-wrap gap-2" aria-label="Exclusion rules">
           {rules.map((r) => (
-            <li key={`${r.giverId}:${r.receiverId}`} className="flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-3 text-sm">
+            <li key={`${r.giverId}:${r.receiverId}`} className="flex items-center gap-1 rounded-full bg-band py-1 pr-1 pl-3.5 text-[15px]">
               <span>
-                {r.giver} {r.mutual ? "✕" : "→✕"} {r.receiver}
+                {r.giver} <span className="text-ink-2">{r.mutual ? "✕" : "→✕"}</span> {r.receiver}
                 <span className="sr-only">{r.mutual ? " (mutual: neither draws the other)" : ` (${r.giver} must not draw ${r.receiver})`}</span>
               </span>
               <Button
@@ -54,7 +54,7 @@ export function ExclusionsEditor({ groupId, locked, rules, people }: { groupId: 
         </ul>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger render={<Button variant="outline" className="justify-self-start" disabled={locked || people.length < 2} />}>
+        <DialogTrigger render={<Button variant="secondary" className="justify-self-start" disabled={locked || people.length < 2} />}>
           Add rule
         </DialogTrigger>
         <DialogContent>
@@ -79,22 +79,22 @@ export function ExclusionsEditor({ groupId, locked, rules, people }: { groupId: 
               <DialogDescription>The giver will never draw the receiver.</DialogDescription>
             </DialogHeader>
             <FormError message={dialogError} />
-            <div className="grid gap-1.5">
-              <Label htmlFor="giverId">Giver</Label>
+            <div className="grid gap-2">
+              <Label htmlFor="giverId" className="text-[15px] font-medium">Giver</Label>
               <select id="giverId" name="giverId" className={selectClass} required defaultValue="">
                 <option value="" disabled>Choose…</option>
                 {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="receiverId">Must not draw</Label>
+            <div className="grid gap-2">
+              <Label htmlFor="receiverId" className="text-[15px] font-medium">Must not draw</Label>
               <select id="receiverId" name="receiverId" className={selectClass} required defaultValue="">
                 <option value="" disabled>Choose…</option>
                 {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="mutual" defaultChecked className="size-4" />
+            <label className="flex items-center gap-3">
+              <input type="checkbox" name="mutual" defaultChecked />
               Mutual (neither draws the other)
             </label>
             <DialogFooter>
@@ -118,7 +118,7 @@ export function DrawSettingsForm({ groupId, eligible, max, initial }: { groupId:
 
   return (
     <form
-      className="grid max-w-md gap-4"
+      className="grid max-w-[34rem] gap-5"
       noValidate
       onSubmit={async (e) => {
         e.preventDefault();
@@ -156,28 +156,28 @@ export function DrawSettingsForm({ groupId, eligible, max, initial }: { groupId:
         onChange={(e) => setN(e.target.value)}
         error={errors.giftsPerPerson}
       />
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="avoidRepeats" defaultChecked={initial.avoidRepeats} className="mt-0.5 size-4" />
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="avoidRepeats" defaultChecked={initial.avoidRepeats} className="mt-1" />
         <span>
           Avoid repeating recent pairings
-          <span className="block text-muted-foreground">Looks at this group&apos;s last 3 completed draws.</span>
+          <span className="block text-[14px] text-ink-2">Looks at this group&apos;s last 3 completed draws.</span>
         </span>
       </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="noSwaps" defaultChecked={initial.noSwaps} className="mt-0.5 size-4" />
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="noSwaps" defaultChecked={initial.noSwaps} className="mt-1" />
         <span>
           No direct swaps
-          <span className="block text-muted-foreground">Nobody gives to the person who gives to them.</span>
+          <span className="block text-[14px] text-ink-2">Nobody gives to the person who gives to them.</span>
         </span>
       </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="singleChain" defaultChecked={initial.singleChain} disabled={!chainAllowed} className="mt-0.5 size-4" />
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="singleChain" defaultChecked={initial.singleChain} disabled={!chainAllowed} className="mt-1" />
         <span>
           Single chain
-          <span className="block text-muted-foreground">Everyone in one loop. Only when each person gives 1 gift.</span>
+          <span className="block text-[14px] text-ink-2">Everyone in one loop. Only when each person gives 1 gift.</span>
         </span>
       </label>
-      {errors.singleChain && <p className="text-sm text-destructive">{errors.singleChain}</p>}
+      {errors.singleChain && <p className="text-[14px] text-destructive">{errors.singleChain}</p>}
       <Button type="submit" className="justify-self-start">Save settings</Button>
     </form>
   );

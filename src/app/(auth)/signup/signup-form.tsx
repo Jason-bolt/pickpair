@@ -48,7 +48,7 @@ export function SignupForm({
         error={errors.password}
       />
       <div className="grid gap-1.5">
-        <Label htmlFor="defaultCountry">Default country</Label>
+        <Label htmlFor="defaultCountry" className="text-[15px] font-medium">Default country</Label>
         <select id="defaultCountry" name="defaultCountry" defaultValue={defaultCountry} className={selectClass}>
           {countries.map((c) => (
             <option key={c.code} value={c.code}>
@@ -56,9 +56,9 @@ export function SignupForm({
             </option>
           ))}
         </select>
-        <p className="text-xs text-muted-foreground">Used to read local phone numbers and pick a default currency.</p>
+        <p className="text-[13px] text-ink-2">Used to read local phone numbers and pick a default currency.</p>
       </div>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
     </form>

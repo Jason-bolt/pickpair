@@ -25,7 +25,7 @@ export function ResetForm({ token }: { token: string }) {
     >
       <FormError message={error} />
       <Field id="password" name="password" type="password" label="New password" autoComplete="new-password" />
-      <Button type="submit">Save password</Button>
+      <Button type="submit" size="lg">Save password</Button>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { assignments, draws, groups, participants, revealLinks } from "@/db/schema";
@@ -19,9 +20,11 @@ export type Reveal =
 
 /**
  * §8.7 lookup. Selects only names and group fields: never emails or phones.
- * Marks the link opened on first view.
+ * Read-only: link-preview bots (WhatsApp, iMessage, Slack) fetch the page too, so "opened"
+ * is recorded by markRevealOpened when the person taps Reveal. Cached per request so the
+ * page, its metadata and its share image share one query.
  */
-export async function lookupReveal(token: string): Promise<Reveal> {
+export const lookupReveal = cache(async (token: string): Promise<Reveal> => {
   if (!TOKEN.test(token)) return { state: "unknown" };
   const [row] = await db
     .select({
@@ -57,9 +60,6 @@ export async function lookupReveal(token: string): Promise<Reveal> {
     .innerJoin(participants, eq(participants.id, assignments.receiverId))
     .where(and(eq(assignments.drawId, row.drawId), eq(assignments.giverId, row.participantId)))
     .orderBy(participants.name);
-  if (!row.firstOpenedAt) {
-    await db.update(revealLinks).set({ firstOpenedAt: new Date() }).where(and(eq(revealLinks.id, row.linkId), isNull(revealLinks.firstOpenedAt)));
-  }
   return {
     state: "active",
     name: row.name,
@@ -68,5 +68,15 @@ export async function lookupReveal(token: string): Promise<Reveal> {
     lockedAt: row.lockedAt!,
     redrawCount: row.redrawCount,
   };
-}
+});
 
+/** Records the first reveal. Only for active links; later reveals keep the first time. */
+export async function markRevealOpened(token: string) {
+  if (!TOKEN.test(token)) return;
+  const [row] = await db
+    .select({ id: revealLinks.id })
+    .from(revealLinks)
+    .innerJoin(draws, eq(draws.id, revealLinks.drawId))
+    .where(and(eq(revealLinks.token, token), isNull(revealLinks.revokedAt), eq(draws.status, "locked")));
+  if (row) await db.update(revealLinks).set({ firstOpenedAt: new Date() }).where(and(eq(revealLinks.id, row.id), isNull(revealLinks.firstOpenedAt)));
+}

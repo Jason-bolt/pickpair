@@ -46,7 +46,11 @@ test("Phase 1 end to end (§19)", async ({ page, browser }) => {
   expect(h["x-robots-tag"]).toBe("noindex, nofollow");
   expect(h["referrer-policy"]).toBe("no-referrer");
   expect(h["cache-control"]).toContain("no-store");
-  await expect(p.getByText("Hi Jane Doe, you're buying for:")).toBeVisible();
+  // The result stays sealed until the participant taps Reveal.
+  await expect(p.getByText("Hi Jane Doe.")).toBeVisible();
+  await expect(p.getByText("Jane Doe, you're buying for")).toBeHidden();
+  await p.getByRole("button", { name: "Reveal" }).click();
+  await expect(p.getByText("Jane Doe, you're buying for")).toBeVisible();
   await expect(p.getByTestId("receivers")).not.toBeEmpty();
   await expect(p.getByText(/Drawn on .+\. Redraws before locking: \d+\./)).toBeVisible();
 

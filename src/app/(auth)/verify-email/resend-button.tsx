@@ -14,6 +14,7 @@ export function ResendButton({ email }: { email: string }) {
       <FormError message={err} />
       <Button
         variant="outline"
+        size="lg"
         onClick={async () => {
           const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/dashboard" });
           if (error) setErr(error.message ?? "Couldn't send");

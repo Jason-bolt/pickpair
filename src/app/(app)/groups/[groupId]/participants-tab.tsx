@@ -22,10 +22,12 @@ export async function ParticipantsTab({
   const locked = draw?.status === "locked";
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted-foreground">{rows.length} participants</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="title-2">
+          {rows.length} {rows.length === 1 ? "person" : "people"}
+        </h2>
         {!locked && (
-          <Link href={`/groups/${group.id}/import`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link href={`/groups/${group.id}/import`} className={buttonVariants({ variant: "secondary" })}>
             Import CSV
           </Link>
         )}

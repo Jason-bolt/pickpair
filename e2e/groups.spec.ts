@@ -14,14 +14,14 @@ test("create a group, include me, add and edit participants", async ({ page }) =
   await expect(page.getByText("You", { exact: true })).toBeVisible();
 
   const rows = page.getByTestId("participant-row");
-  await page.getByRole("button", { name: "Add row" }).click();
+  await page.getByRole("button", { name: "Add person" }).click();
   await rows.nth(1).getByLabel("Name").fill("Ama Mensah");
   await rows.nth(1).getByLabel("Phone").fill("0241234567");
   await rows.nth(1).getByLabel("Phone").blur();
   await expect(rows.nth(1).getByLabel("Phone for Ama Mensah")).toHaveValue("+233241234567");
 
   // Duplicate name (different case/spacing) is rejected inline (§6 AC).
-  await page.getByRole("button", { name: "Add row" }).click();
+  await page.getByRole("button", { name: "Add person" }).click();
   await rows.nth(2).getByLabel("Name").fill("ama  mensah");
   await rows.nth(2).getByLabel("Name").blur();
   await expect(rows.nth(2).getByText("already in the group")).toBeVisible();

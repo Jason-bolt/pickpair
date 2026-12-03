@@ -164,3 +164,16 @@ describe("account deletion", () => {
     expect(await count(participants, g.id)).toBe(0);
   });
 });
+
+describe("listGroups", () => {
+  it("counts participants and reports the current draw status", async () => {
+    const u = await makeUser();
+    const g = await G.createGroup(u.id, { name: "Counted", adminParticipates: true });
+    await P.addParticipant(u.id, g.id, { name: "Two" });
+    await insertDraw(g.id, "draft");
+    const other = await G.createGroup(u.id, { name: "Empty" });
+    const rows = await G.listGroups(u.id);
+    expect(rows.find((r) => r.id === g.id)).toMatchObject({ participantCount: 2, drawStatus: "draft" });
+    expect(rows.find((r) => r.id === other.id)).toMatchObject({ participantCount: 0, drawStatus: null });
+  });
+});

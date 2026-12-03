@@ -6,7 +6,7 @@ test("draw → redraw → swap → lock → links, export, print, start new", as
   const group = await createGroup(page, "Draw group", true);
   await addPeople(page, group, "name,household\nAma,a\nKofi,a\nJane,\nJohn,\n");
   await page.goto(`${group}?tab=draw`);
-  await expect(page.getByText("Eligible participants")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ready to draw" })).toBeVisible();
   await page.getByRole("button", { name: "Draw names" }).click();
   await expect(page.getByText("Draft", { exact: true })).toBeVisible();
   const rows = page.getByTestId("pairing-row");
@@ -27,7 +27,9 @@ test("draw → redraw → swap → lock → links, export, print, start new", as
   await expect(page.getByRole("button", { name: /^Copy link for/ })).toHaveCount(5);
 
   const wa = page.getByRole("link", { name: "Share Ama's link on WhatsApp" });
-  await expect(wa).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=Hi%20Ama!%20Your%20Draw%20group%20draw%20result%20is%20ready%3A%20http/);
+  const waText = decodeURIComponent(new URL((await wa.getAttribute("href"))!).searchParams.get("text")!);
+  expect(waText).toContain("Hi Ama! 🎁 Names have been drawn for Draw group.");
+  expect(waText).toMatch(/\n\nhttp\S+\/r\/[A-Za-z0-9_-]{43}(\n|$)/); // link on its own line so WhatsApp previews it
 
   // Export CSV (BOM + CRLF, one row per assignment).
   const res = await page.request.get(await page.getByRole("link", { name: "Export CSV" }).getAttribute("href") as string);
@@ -44,7 +46,7 @@ test("draw → redraw → swap → lock → links, export, print, start new", as
   // Roster is frozen while locked.
   await page.getByRole("link", { name: "Participants" }).click();
   await expect(page.getByText("The draw is locked")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add row" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Add person" })).toBeDisabled();
 
   await page.getByRole("link", { name: "Draw" }).click();
   await page.getByRole("button", { name: "Start a new draw" }).click();

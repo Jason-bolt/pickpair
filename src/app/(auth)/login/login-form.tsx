@@ -40,13 +40,14 @@ export function LoginForm({ google }: { google: boolean }) {
           autoComplete="current-password"
           error={errors.password}
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Logging in…" : "Log in"}
         </Button>
       </form>
       {google && (
         <Button
           variant="outline"
+          size="lg"
           onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })}
         >
           Continue with Google

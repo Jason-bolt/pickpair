@@ -23,16 +23,16 @@ export default async function PrintPage({ params }: PageProps<"/groups/[groupId]
     <div className="grid gap-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{group.name}: pairings</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="title-2">{group.name}: pairings</h1>
+          <p className="text-[15px] text-ink-2">
             {[group.occasion, budget && `Budget ${budget}`, formatDate(group.exchangeDate, "en"), `Locked ${draw.lockedAt!.toISOString().slice(0, 10)}`]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </p>
         </div>
         <PrintButton />
       </div>
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse rounded-[18px] bg-white text-[15px] print:bg-transparent">
         <thead>
           <tr className="border-b text-left">
             <th scope="col" className="py-1.5 pr-4">Giver</th>

@@ -26,41 +26,58 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
   const tab: TabId = TABS.some((t) => t.id === rawTab) ? (rawTab as TabId) : "participants";
   const budget = formatBudget(group.budgetMinor, group.budgetCurrency, "en");
 
+  const facts = [group.occasion, budget && `Budget ${budget}`, formatDate(group.exchangeDate, "en")].filter(Boolean) as string[];
+
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold break-words">{group.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          {[group.occasion, budget && `Budget ${budget}`, formatDate(group.exchangeDate, "en")].filter(Boolean).join(" · ")}
-        </p>
-      </div>
-      <GroupDetails
-        groupId={group.id}
-        groupName={group.name}
-        currencies={Intl.supportedValuesOf("currency")}
-        initial={{
-          name: group.name,
-          occasion: group.occasion ?? "",
-          budgetAmount: minorToAmount(group.budgetMinor),
-          budgetCurrency: group.budgetCurrency ?? "USD",
-          exchangeDate: group.exchangeDate ?? "",
-          notes: group.notes ?? "",
-        }}
-      />
-      <nav aria-label="Group sections" className="flex gap-1 overflow-x-auto border-b">
-        {TABS.map((t) => (
-          <Link
-            key={t.id}
-            href={`/groups/${group.id}?tab=${t.id}`}
-            aria-current={t.id === tab ? "page" : undefined}
-            className={cn(
-              "border-b-2 px-3 py-2 text-sm whitespace-nowrap",
-              t.id === tab ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+    <div className="grid gap-8">
+      <div className="grid gap-4">
+        <Link href="/dashboard" className="text-link justify-self-start text-[15px] print:hidden">
+          All groups
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="grid min-w-0 gap-2">
+            <h1 className="title-1 break-words">{group.name}</h1>
+            {facts.length > 0 && (
+              <ul className="flex flex-wrap gap-2 text-[14px] text-ink-2" aria-label="Group details">
+                {facts.map((f) => (
+                  <li key={f} className="rounded-full bg-white px-3 py-1">
+                    {f}
+                  </li>
+                ))}
+              </ul>
             )}
-          >
-            {t.label}
-          </Link>
-        ))}
+          </div>
+          <GroupDetails
+            groupId={group.id}
+            groupName={group.name}
+            currencies={Intl.supportedValuesOf("currency")}
+            initial={{
+              name: group.name,
+              occasion: group.occasion ?? "",
+              budgetAmount: minorToAmount(group.budgetMinor),
+              budgetCurrency: group.budgetCurrency ?? "USD",
+              exchangeDate: group.exchangeDate ?? "",
+              notes: group.notes ?? "",
+            }}
+          />
+        </div>
+      </div>
+      <nav aria-label="Group sections" className="-mx-5 overflow-x-auto px-5 print:hidden">
+        <div className="inline-flex gap-1 rounded-full bg-[#e8e8ed] p-1">
+          {TABS.map((t) => (
+            <Link
+              key={t.id}
+              href={`/groups/${group.id}?tab=${t.id}`}
+              aria-current={t.id === tab ? "page" : undefined}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-[14px] whitespace-nowrap transition-colors",
+                t.id === tab ? "bg-white font-medium text-ink shadow-[0_1px_4px_rgba(0,0,0,0.08)]" : "text-ink/70 hover:text-ink",
+              )}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </div>
       </nav>
       {tab === "participants" && <ParticipantsTab group={group} defaultCountry={user.defaultCountry ?? "US"} notice={notice === "discarded"} />}
       {tab === "rules" && <RulesTab group={group} />}

@@ -7,9 +7,16 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  /* System stack first: SF Pro on Apple devices; Geist elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-geist-sans), "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-band: var(--band);
+  --color-hairline: var(--hairline);
+  --color-action: var(--action);
+  --color-link: var(--link);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,39 +55,50 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* PickPair tokens: Apple-like neutrals, one action blue, one gift gradient. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --canvas: #ffffff;
+  --band: #f5f5f7;
+  --hairline: #d2d2d7;
+  --action: #0071e3;
+  --action-hover: #0077ed;
+  --link: #0066cc;
+  --ribbon: linear-gradient(135deg, #c8102e 0%, #a0185a 55%, #5b2a86 100%);
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--canvas);
+  --card-foreground: var(--ink);
+  --popover: var(--canvas);
+  --popover-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: #ffffff;
+  --secondary: #e8e8ed;
+  --secondary-foreground: var(--ink);
+  --muted: var(--band);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--band);
+  --accent-foreground: var(--ink);
   --destructive: oklch(0.505 0.213 27.518);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e5e5ea;
+  --input: var(--hairline);
+  --ring: var(--action);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+  --sidebar: var(--band);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--action);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--band);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--action);
 }
 
 .dark {
@@ -121,10 +139,157 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--action);
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--action) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Apple-style section headline scale. */
+  .display {
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+  .title-1 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .title-2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .intro {
+    font-size: clamp(1.1875rem, 2vw, 1.3125rem);
+    line-height: 1.38;
+    letter-spacing: -0.015em;
+    color: var(--ink-2);
+  }
+  .frost {
+    background: color-mix(in srgb, var(--canvas) 72%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .select-field {
+    height: 2.75rem;
+    width: 100%;
+    appearance: none;
+    border-radius: 0.75rem;
+    border: 1px solid var(--hairline);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px;
+    padding: 0 2.5rem 0 0.875rem;
+    font-size: 17px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .select-field:focus-visible {
+    border-color: var(--action);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--action) 20%, transparent);
+  }
+  .text-link {
+    color: var(--link);
+  }
+  /* Inside a sentence, colour alone isn't enough to mark a link (WCAG 1.4.1). */
+  p .text-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .text-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Gift ring: one orchestrated load sequence. Names settle, then arcs draw one after another. */
+.gift-ring .ring-name {
+  animation: ring-name-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gift-ring .ring-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* opacity hides the arrow tip (markers ignore dashes) until the arc starts drawing */
+  animation: ring-arc-draw 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes ring-name-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes ring-arc-draw {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  1% { opacity: 1; }
+  100% { opacity: 1; stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-ring .ring-arc { stroke-dashoffset: 0; opacity: 1; animation: none; }
+  .gift-ring .ring-name { animation: none; }
+}
+
+/* Reveal card flip (user-triggered). */
+.reveal-card .reveal-inner {
+  transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.reveal-card .reveal-back {
+  transform: rotateY(180deg);
+}
+.reveal-card[data-open="true"] .reveal-inner {
+  transform: rotateY(180deg);
+}
+/* Truly hide the face you can't see (not just turned away), so it can't be read or found. */
+.reveal-card:not([data-open="true"]) .reveal-back {
+  visibility: hidden;
+}
+.reveal-card[data-open="true"] .reveal-face:not(.reveal-back) {
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-card .reveal-inner,
+  .reveal-card[data-open="true"] .reveal-inner { transform: none; }
+  .reveal-card .reveal-back { transform: none; visibility: hidden; }
+  .reveal-card[data-open="true"] .reveal-back { visibility: visible; }
+  .reveal-card[data-open="true"] .reveal-face:not(.reveal-back) { visibility: hidden; }
 }

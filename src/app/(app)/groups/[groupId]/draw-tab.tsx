@@ -4,6 +4,7 @@ import { exclusions, type groups } from "@/db/schema";
 import { listParticipants } from "@/lib/services/participants";
 import { currentDraw } from "@/lib/services/draw-state";
 import { drawView } from "@/lib/services/draws";
+import { formatBudget, formatDate } from "@/lib/format";
 import { DrawPanel } from "./draw-panel";
 
 export async function DrawTab({ group }: { group: typeof groups.$inferSelect }) {
@@ -15,11 +16,15 @@ export async function DrawTab({ group }: { group: typeof groups.$inferSelect }) 
   const households = new Set(people.map((p) => p.household).filter(Boolean)).size;
   const view = draw ? await drawView(group.id, draw) : null;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const budget = formatBudget(group.budgetMinor, group.budgetCurrency, "en");
+  const date = formatDate(group.exchangeDate, "en");
+  const shareFacts = [budget && `Budget: ${budget}`, date && `Exchange: ${date}`].filter(Boolean).join("\n");
 
   return (
     <DrawPanel
       groupId={group.id}
       groupName={group.name}
+      shareFacts={shareFacts}
       names={Object.fromEntries(people.map((p) => [p.id, p.name]))}
       preflight={{ eligible: people.length, N: group.giftsPerPerson, rules, households, avoidRepeats: group.avoidRepeats }}
       draw={
