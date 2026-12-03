@@ -9,7 +9,10 @@ if (process.argv.includes("--production-only") && process.env.VERCEL_ENV !== "pr
   process.exit(0);
 }
 
-const url = process.argv.includes("--test") ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL;
+// Schema changes go over a direct connection, not the pooler, when one is provided (Neon on Vercel).
+const url = process.argv.includes("--test")
+  ? process.env.TEST_DATABASE_URL
+  : (process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL);
 if (!url) throw new Error("database url not set");
 const client = postgres(url, { max: 1, onnotice: () => {} });
 await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
