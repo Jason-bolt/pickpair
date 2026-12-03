@@ -6,6 +6,7 @@ import { runAction } from "@/lib/action";
 import * as G from "@/lib/services/groups";
 import * as P from "@/lib/services/participants";
 import * as I from "@/lib/services/import";
+import * as R from "@/lib/services/rules";
 
 const refresh = (groupId: string) => revalidatePath(`/groups/${groupId}`);
 
@@ -50,6 +51,24 @@ export async function removeParticipant(groupId: string, participantId: string) 
 
 export async function importParticipants(groupId: string, input: unknown) {
   const r = await runAction((uid) => I.importParticipants(uid, groupId, input));
+  refresh(groupId);
+  return r;
+}
+
+export async function addExclusion(groupId: string, input: unknown) {
+  const r = await runAction((uid) => R.addExclusion(uid, groupId, input));
+  refresh(groupId);
+  return r;
+}
+
+export async function removeExclusion(groupId: string, input: unknown) {
+  const r = await runAction((uid) => R.removeExclusion(uid, groupId, input));
+  refresh(groupId);
+  return r;
+}
+
+export async function updateDrawSettings(groupId: string, input: unknown) {
+  const r = await runAction((uid) => R.updateDrawSettings(uid, groupId, input));
   refresh(groupId);
   return r;
 }

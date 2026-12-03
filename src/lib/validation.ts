@@ -125,3 +125,28 @@ export const participantSchema = (country: string) =>
     household: householdSchema,
   });
 export type ParticipantInput = z.input<ReturnType<typeof participantSchema>>;
+
+export const maxGifts = (eligible: number) => Math.max(1, Math.min(10, eligible - 1));
+
+export const drawSettingsSchema = (eligible: number) =>
+  z
+    .object({
+      giftsPerPerson: z.coerce
+        .number()
+        .int("Whole number")
+        .min(1, "At least 1")
+        .max(maxGifts(eligible), `At most ${maxGifts(eligible)} for ${eligible} participants`),
+      avoidRepeats: z.boolean(),
+      noSwaps: z.boolean(),
+      singleChain: z.boolean(),
+    })
+    .refine((s) => !s.singleChain || s.giftsPerPerson === 1, {
+      path: ["singleChain"],
+      message: "Single chain is only available when each person gives 1 gift",
+    });
+
+export const exclusionSchema = z.object({
+  giverId: z.uuid("Pick a giver"),
+  receiverId: z.uuid("Pick a receiver"),
+  mutual: z.boolean(),
+});

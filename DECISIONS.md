@@ -57,3 +57,10 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Duplicate-contact warnings** also compare against existing participants in append mode.
 - **The audit `skipped` count** comes from the browser (it's informational; the server validates it as a non-negative integer).
 - **File type** is checked by extension (`.csv` / `.txt`) and size ≤ 1 MB in the browser. The server caps the payload at 500 rows.
+
+## Rules (M4)
+
+- **Adding or removing an exclusion** follows the §7.2 roster rule: it discards a draft and is blocked while locked.
+- **Draw settings** don't discard a draft. They are saved on the group as defaults for the next draw (§8.5).
+- **N's upper bound** is `max(1, min(10, participants − 1))` at save time; the draw re-checks it against eligible participants.
+- **Mutual chips** list the pair alphabetically by giver; deleting one deletes both directions.
