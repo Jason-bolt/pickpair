@@ -19,6 +19,10 @@ export default function Privacy() {
         <li>Organizers: name, email address, password (stored hashed), default country.</li>
         <li>Participants (entered by the organizer): name, and optionally email, phone number and household.</li>
         <li>Draw data: rules, pairings, and an activity log of changes the organizer makes.</li>
+        <li>
+          Anonymous page-view counts (Vercel Web Analytics): no cookies, no personal data, and private link tokens are
+          removed before anything is sent.
+        </li>
       </ul>
       <h2>The organizer&apos;s responsibility</h2>
       <p>
@@ -33,7 +37,7 @@ export default function Privacy() {
       </p>
       <h2>Sub-processors</h2>
       <ul>
-        <li>Vercel (hosting)</li>
+        <li>Vercel (hosting and anonymous page-view analytics)</li>
         <li>Neon (database)</li>
         <li>Resend (account emails)</li>
       </ul>
