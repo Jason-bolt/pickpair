@@ -64,3 +64,12 @@ Choices the spec (`PLAN.md`) leaves open, and every place this build deviates fr
 - **Draw settings** don't discard a draft. They are saved on the group as defaults for the next draw (§8.5).
 - **N's upper bound** is `max(1, min(10, participants − 1))` at save time; the draw re-checks it against eligible participants.
 - **Mutual chips** list the pair alphabetically by giver; deleting one deletes both directions.
+
+## Draw engine (M5)
+
+- **Time budget clock.** The engine uses `performance.now()` (never `Date` or `Math.random`) only to enforce `timeBudgetMs`. Output is deterministic for (sorted input, seed, `ENGINE_VERSION`) unless the budget runs out.
+- **Lazy rejection sampling.** Each rejection try shuffles Fisher–Yates from the front and stops at the first disallowed edge. Accepted permutations are exactly the ones a full shuffle would accept, so the result stays exactly uniform (the 90,000-run smoke test passes).
+- **Single-chain fallback** adds a step before the spec's DFS: take a valid draw from the guided method and splice its loops together (swap two receivers on different loops when both new edges are allowed), up to 20 covers. Plain DFS backtracking timed out on dense household graphs in the property test.
+- **`DrawResult` extension.** Failures may carry `degree: { side, id, count }` when the simple degree check (§10.6 step 1) found the cause, so the UI can say "{name} can only give to {k} people" or "can only receive from {k} people". For a receiver, `blockingGivers` lists the people who can give to them.
+- **`noSwaps` with a 2-person single chain** returns `SWAP_RULE_UNSATISFIED` (the only 2-loop is a swap).
+- **`inputs_hash`** is computed in the server action as SHA-256 of `canonicalInput(input)`, which the engine exports; the engine itself does no hashing.
