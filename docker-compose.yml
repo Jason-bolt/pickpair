@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    container_name: pickpair-pg
+    environment:
+      POSTGRES_USER: pickpair
+      POSTGRES_PASSWORD: pickpair
+      POSTGRES_DB: pickpair
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - pickpair-pg:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pickpair"]
+      interval: 2s
+      retries: 30
+volumes:
+  pickpair-pg:
