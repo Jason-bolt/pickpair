@@ -6,11 +6,11 @@ const app = process.env.NEXT_PUBLIC_APP_NAME ?? "PickPair";
 /**
  * Resend "email.received" webhook: forwards mail sent to any address at APP_DOMAIN to
  * INBOUND_FORWARD_TO with a descriptive subject and Reply-To set to the original sender.
- * Reading a received email needs a full-access key, so it is separate from the send-only one.
+ * Reading a received email needs a full-access key: RESEND_INBOUND_API_KEY if set, else RESEND_API_KEY.
  */
 export async function POST(req: Request) {
   const secret = process.env.RESEND_WEBHOOK_SECRET;
-  const readKey = process.env.RESEND_INBOUND_API_KEY;
+  const readKey = process.env.RESEND_INBOUND_API_KEY || process.env.RESEND_API_KEY;
   const sendKey = process.env.RESEND_API_KEY;
   const forwardTo = process.env.INBOUND_FORWARD_TO;
   const domain = process.env.APP_DOMAIN;

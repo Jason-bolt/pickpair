@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ verify: vi.fn(), get: vi.fn(), send: vi.fn() }));
+const m = vi.hoisted(() => ({ verify: vi.fn(), get: vi.fn(), send: vi.fn(), readKeys: [] as string[] }));
 vi.mock("resend", () => ({
   Resend: class {
     webhooks = { verify: m.verify };
-    emails = { receiving: { get: m.get }, send: m.send };
+    emails: unknown;
+    constructor(key: string) {
+      this.emails = { receiving: { get: (...a: unknown[]) => (m.readKeys.push(key), m.get(...a)) }, send: m.send };
+    }
   },
 }));
 import { POST } from "./route";
@@ -26,6 +29,7 @@ describe("POST /api/inbound", () => {
     m.verify.mockReset().mockReturnValue(event());
     m.get.mockReset().mockResolvedValue(mail());
     m.send.mockReset().mockResolvedValue({ data: { id: "s1" }, error: null });
+    m.readKeys.length = 0;
   });
 
   it("forwards with the descriptive subject, Reply-To and an idempotency key", async () => {
@@ -62,6 +66,13 @@ describe("POST /api/inbound", () => {
     expect((await post()).status).toBe(502);
     m.send.mockResolvedValue({ data: null, error: { statusCode: 422, message: "invalid", name: "x" } });
     expect((await post()).status).toBe(200);
+  });
+
+  it("reads mail with the main key when no separate inbound key is set", async () => {
+    expect((await post()).status).toBe(204);
+    delete process.env.RESEND_INBOUND_API_KEY;
+    expect((await post()).status).toBe(204);
+    expect(m.readKeys).toEqual(["re_read", "re_send"]);
   });
 
   it("refuses when not configured", async () => {
